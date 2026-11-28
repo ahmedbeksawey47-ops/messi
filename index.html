@@ -1,130 +1,255 @@
-import 'package:flutter/material.dart';
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل ورفع الفيديوهات | Costa Code (الموقع الرابع)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0b0f19; --card: #131b2e; --primary: #3b82f6; --accent: #06b6d4; --danger: #ef4444; --success: #10b981; --muted: #94a3b8; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background: var(--bg); color: white; padding: 20px; }
+        .container { max-width: 950px; margin: auto; }
+        #login-box { max-width: 400px; margin: 100px auto; background: var(--card); padding: 30px; border-radius: 16px; text-align: center; border: 1px solid #1e293b; }
+        input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; }
+        input[type="file"] { padding: 10px; background: #0b1220; }
+        button { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 1rem; }
+        .btn-primary { background: linear-gradient(45deg, var(--primary), var(--accent)); color: white; width: 100%; padding: 13px; }
+        .btn-danger { background: var(--danger); color: white; padding: 7px 14px; font-size: 0.9rem; }
+        #dashboard { display: none; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid #1e293b; padding-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .panel { background: var(--card); padding: 25px; border-radius: 16px; margin-bottom: 25px; border: 1px solid #1e293b; }
+        .panel h2 { color: var(--accent); margin-bottom: 15px; font-size: 1.4rem; }
+        label { display: block; margin-top: 8px; font-weight: 700; color: #e2e8f0; }
+        .hint { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+        .mode-switch { display: flex; gap: 10px; margin: 10px 0 15px; flex-wrap: wrap; }
+        .mode-btn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; padding: 8px 16px; border-radius: 8px; }
+        .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .video-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 15px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; margin-right: 6px; }
+        .badge-python { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+        .badge-godot { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid #06b6d4; }
+    </style>
+</head>
+<body>
+<div id="login-box">
+    <h2 style="color: var(--accent); margin-bottom: 10px;">تسجيل الفيديوهات - Costa Code</h2>
+    <p style="color: var(--muted); margin-bottom: 15px;">أدخل كلمة مرور الإدارة لرفع المحاضرات</p>
+    <input type="password" id="admin-pass" placeholder="كلمة المرور">
+    <button class="btn-primary" onclick="checkLogin()">دخول</button>
+</div>
 
-void main() {
-  runApp(const TalaeaApp());
-}
+<div class="container" id="dashboard">
+    <div class="header">
+        <h1>🎬 موقع تسجيل ورفع الفيديوهات (الموقع الرابع)</h1>
+        <span style="color: var(--success); font-weight: 700;">● يرسل مباشرة إلى الموقع التاني</span>
+    </div>
+    <div class="panel">
+        <h2>➕ إضافة فيديو وتوجيهه إلى الموقع التاني</h2>
+        <form id="video-form">
+            <label>اختر الواجهة التي سيظهر فيها الفيديو في الموقع التاني:</label>
+            <select id="video-track" required>
+                <option value="python">واجهة بايثون (Python)</option>
+                <option value="godot">واجهة صناعة الألعاب (Godot)</option>
+            </select>
 
-class TalaeaApp extends StatelessWidget {
-  const TalaeaApp({super.key});
+            <label>عنوان المحاضرة / الدرس:</label>
+            <input type="text" id="video-title" required placeholder="مثال: الحلقة 1 - أساسيات بايثون أو تحريك اللاعب في Godot">
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'أكاديمية الطلائع',
-      theme: ThemeData(
-        primarySwatch: Colors.indigo,
-        useMaterial3: true,
-      ),
-      home: const HomePage(),
-    );
-  }
-}
+            <label>طريقة إضافة الفيديو:</label>
+            <div class="mode-switch">
+                <button type="button" class="mode-btn active" id="mode-file-btn" onclick="setUploadMode('file')">💻 رفع ملف من الكمبيوتر</button>
+                <button type="button" class="mode-btn" id="mode-url-btn" onclick="setUploadMode('url')">🔗 لصق رابط (YouTube / Drive)</button>
+            </div>
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+            <div id="file-mode-box">
+                <label>اختر ملف الفيديو من الكمبيوتر:</label>
+                <div class="hint">يدعم ملفات MP4 / WebM / MOV ويرفعها مباشرة إلى التخزين السحابي.</div>
+                <input type="file" id="video-file" accept="video/*">
+            </div>
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('أكاديمية الطلائع 🚀'),
-        centerTitle: true,
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'مرحباً بك في أكاديمية الطلائع',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.indigo),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'اختر الكورس وابدأ رحلة التعلم اليوم!',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-            const SizedBox(height: 20),
-            
-            // كارت كورس تطوير المواقع
-            CourseCard(
-              title: 'دورة Front-End Web',
-              description: 'تعلم HTML, CSS, JavaScript وبناء مواقع احترافية.',
-              icon: Icons.code,
-              color: Colors.blue,
-            ),
-            
-            const SizedBox(height: 12),
-            
-            // كارت كورس بايثون
-            CourseCard(
-              title: 'دورة البرمجة بلغة Python',
-              description: 'أساسيات البرمجة وبناء المشاريع والألعاب.',
-              icon: Icons.terminal,
-              color: Colors.green,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+            <div id="url-mode-box" style="display:none;">
+                <label>رابط الفيديو (YouTube أو Google Drive أو رابط مباشر):</label>
+                <input type="url" id="video-url" placeholder="https://www.youtube.com/watch?v=... أو https://youtu.be/...">
+            </div>
 
-class CourseCard extends StatelessWidget {
-  final String title;
-  final String description;
-  final IconData icon;
-  final Color color;
+            <label>وصف مختصر أو ملاحظات للطلاب (اختياري):</label>
+            <textarea id="video-desc" rows="2" placeholder="مثال: التطبيق العملي المطلوب بعد مشاهدة الفيديو"></textarea>
 
-  const CourseCard({
-    super.key,
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.color,
-  });
+            <button type="submit" class="btn-primary" id="save-video-btn">رفع وإرسال الفيديو إلى الموقع التاني</button>
+        </form>
+    </div>
+    <div class="panel">
+        <h2>📚 الفيديوهات المسجلة والمرسلة للموقع التاني</h2>
+        <div id="videos-list">جاري تحميل الفيديوهات...</div>
+    </div>
+</div>
 
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: color,
-              radius: 25,
-              child: Icon(icon, color: Colors.white, size: 28),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(description, style: const TextStyle(fontSize: 13, color: Colors.black54)),
-                ],
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('تم اختيار $title بنجاح!')),
-                );
-              },
-              child: const Text('تسجيل'),
-            )
-          ],
-        ),
-      ),
-    );
-  }
-}
+<script>
+    const ADMIN_PASSWORD = "costa2026";
+    const CLOUDINARY_CLOUD_NAME = "kep4qjg";
+    // تأكد أن يطابق الاسم الذي حفظته في Upload Presets بوضع Unsigned
+    const CLOUDINARY_UPLOAD_PRESET = "costa_unsigned_videos";
+
+    let uploadMode = "file";
+
+    function checkLogin() {
+        if (document.getElementById("admin-pass").value === ADMIN_PASSWORD) {
+            document.getElementById("login-box").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+        } else {
+            alert("كلمة المرور غير صحيحة!");
+        }
+    }
+
+    function setUploadMode(mode) {
+        uploadMode = mode;
+        document.getElementById("mode-file-btn").classList.toggle("active", mode === "file");
+        document.getElementById("mode-url-btn").classList.toggle("active", mode === "url");
+        document.getElementById("file-mode-box").style.display = mode === "file" ? "block" : "none";
+        document.getElementById("url-mode-box").style.display = mode === "url" ? "block" : "none";
+        document.getElementById("video-file").required = mode === "file";
+        document.getElementById("video-url").required = mode === "url";
+    }
+    setUploadMode("file");
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    // ⚠️ ضع باقي بيانات مشروعك من Firebase هنا
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "costa-code.firebaseapp.com",
+        databaseURL: "https://costa-code-default-rtdb.firebaseio.com",
+        projectId: "costa-code",
+        storageBucket: "costa-code.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    async function uploadFileToCloudinary(file) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`, {
+            method: "POST",
+            body: formData
+        });
+        if (!res.ok) {
+            throw new Error("CLOUDINARY_UPLOAD_FAILED");
+        }
+        const data = await res.json();
+        return {
+            type: "video",
+            embedUrl: data.secure_url,
+            originalUrl: data.secure_url
+        };
+    }
+
+    function normalizeVideoUrl(rawUrl) {
+        const url = rawUrl.trim();
+        const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (ytMatch && ytMatch[1]) {
+            return { type: "embed", embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}`, originalUrl: url };
+        }
+        const driveMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+        if (driveMatch && driveMatch[1]) {
+            return { type: "embed", embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`, originalUrl: url };
+        }
+        if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+            return { type: "video", embedUrl: url, originalUrl: url };
+        }
+        return { type: "embed", embedUrl: url, originalUrl: url };
+    }
+
+    document.getElementById("video-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("save-video-btn");
+        btn.innerText = uploadMode === "file" ? "جاري رفع الملف من الكمبيوتر..." : "جاري إرسال الفيديو...";
+        btn.disabled = true;
+
+        try {
+            const track = document.getElementById("video-track").value;
+            const title = document.getElementById("video-title").value.trim();
+            const desc = document.getElementById("video-desc").value.trim();
+            let parsed;
+
+            if (uploadMode === "file") {
+                const fileInput = document.getElementById("video-file");
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) {
+                    alert("اختر ملف فيديو من الكمبيوتر أولاً.");
+                    btn.innerText = "رفع وإرسال الفيديو إلى الموقع التاني";
+                    btn.disabled = false;
+                    return;
+                }
+                parsed = await uploadFileToCloudinary(file);
+            } else {
+                const rawUrl = document.getElementById("video-url").value.trim();
+                parsed = normalizeVideoUrl(rawUrl);
+            }
+
+            await push(ref(db, "videos"), {
+                track,
+                title,
+                description: desc,
+                originalUrl: parsed.originalUrl,
+                embedUrl: parsed.embedUrl,
+                playerType: parsed.type,
+                createdAt: new Date().toISOString()
+            });
+
+            document.getElementById("video-form").reset();
+            setUploadMode(uploadMode);
+            alert("تم رفع الفيديو وإرساله إلى الموقع التاني بنجاح!");
+        } catch (err) {
+            alert("حدث خطأ أثناء الرفع أو الحفظ، تأكد من اسم الـ Unsigned Preset في Cloudinary ومن Firebase.");
+            console.error(err);
+        }
+
+        btn.innerText = "رفع وإرسال الفيديو إلى الموقع التاني";
+        btn.disabled = false;
+    });
+
+    onValue(ref(db, "videos"), (snapshot) => {
+        const list = document.getElementById("videos-list");
+        const raw = snapshot.val();
+        if (!raw) {
+            list.innerHTML = "<p style='color:var(--muted);'>لم يتم تسجيل أي فيديوهات بعد.</p>";
+            return;
+        }
+        const entries = Object.entries(raw).sort((a, b) => (b[1].createdAt || "").localeCompare(a[1].createdAt || ""));
+        list.innerHTML = "";
+        entries.forEach(([id, v]) => {
+            const isPython = v.track === "python";
+            const badgeClass = isPython ? "badge-python" : "badge-godot";
+            const trackLabel = isPython ? "واجهة بايثون" : "واجهة الألعاب (Godot)";
+            const div = document.createElement("div");
+            div.className = "video-item";
+            div.innerHTML = `
+                <div>
+                    <span class="badge ${badgeClass}">${trackLabel}</span>
+                    <strong style="font-size:1.05rem;">${v.title}</strong>
+                    ${v.description ? `<p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">${v.description}</p>` : ""}
+                    <div style="color:var(--muted); font-size:0.82rem; margin-top:4px; word-break:break-all;">${v.originalUrl}</div>
+                </div>
+                <button class="btn-danger" onclick="deleteVideo('${id}')">حذف الفيديو</button>
+            `;
+            list.appendChild(div);
+        });
+    });
+
+    window.deleteVideo = async (id) => {
+        if (confirm("هل أنت متأكد من حذف هذا الفيديو؟")) {
+            await remove(ref(db, `videos/${id}`));
+        }
+    };
+</script>
+</body>
+</html>
